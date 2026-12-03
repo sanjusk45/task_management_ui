@@ -90,6 +90,19 @@ npm run build     # type-checks, then builds into dist/
 npm run preview   # serves dist/ locally to try the build
 ```
 
+### With Docker
+
+The easiest way to run everything (PostgreSQL, API and this UI) is the Docker Compose setup in the
+`task_management_service` repository: clone both repositories side by side and run `docker compose up --build` there.
+The app is then at http://localhost:8080.
+
+This repo's `Dockerfile` builds the app with Node, then serves it with nginx (`docker/nginx.conf`):
+- the API address is baked in at build time with the `VITE_API_URL` build argument (default `/api`);
+- nginx forwards `/api` to the `api` container, so the browser only ever talks to one address;
+- every other path loads `index.html`, so links like `/member/tasks` work on refresh.
+
+### Hosting the build yourself
+
 `dist/` is a static site. Any static host works, as long as it sends unknown paths to `index.html`
 (the app uses browser routing, so a page like `/member/tasks` must load `index.html`).
 
@@ -179,6 +192,8 @@ src/
   config/                 constants (status / priority labels) and API_URL from .env
   utils/                  formatting, error helpers, role paths
   index.css               the whole theme
+Dockerfile                build with Node, serve with nginx
+docker/nginx.conf         nginx: static files, browser routing, /api forwarding
 ```
 
 Every folder has an `index.ts` that re-exports its contents, and `@/` points to `src/`. So imports look like
