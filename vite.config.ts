@@ -1,7 +1,12 @@
 import react from '@vitejs/plugin-react'
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    // `@/components` = `src/components`, and so on.
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
 })

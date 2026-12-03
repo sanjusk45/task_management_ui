@@ -1,4 +1,4 @@
-import type { Priority, TaskStatus } from '../types'
+import type { Priority, TaskStatus } from '@/types'
 
 export const STATUS_ORDER: TaskStatus[] = ['TODO', 'IN_PROGRESS', 'DONE']
 
@@ -16,4 +16,9 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   HIGH: 'High',
 }
 
-export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'
+// Backend address comes only from .env (VITE_API_URL). See .env.example.
+const apiUrl: string | undefined = import.meta.env.VITE_API_URL
+if (!apiUrl) {
+  throw new Error('VITE_API_URL is not set. Copy .env.example to .env and set the backend URL.')
+}
+export const API_URL: string = apiUrl

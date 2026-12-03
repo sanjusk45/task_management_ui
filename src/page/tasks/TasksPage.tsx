@@ -1,30 +1,41 @@
 import { useCallback, useEffect, useState, type DragEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { EmptyState, ErrorNote, LoadingBlock } from '../../components/Feedback'
-import { Icon } from '../../components/Icon'
-import { Modal } from '../../components/Modal'
-import { Pagination } from '../../components/Pagination'
-import { PRIORITY_LABELS, PRIORITY_ORDER, STATUS_LABELS, STATUS_ORDER } from '../../config/constants'
-import { useApiError } from '../../hooks/useApiError'
-import { useAuth } from '../../hooks/useAuth'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { basePath } from '../../utils/roles'
-import { projectApi, taskApi } from '../../features'
-import { DueBadge, PriorityBadge, StatusBadge } from '../../components/TaskBadges'
+import {
+  EmptyState,
+  ErrorNote,
+  LoadingBlock,
+  Icon,
+  Modal,
+  Pagination,
+  DueBadge,
+  PriorityBadge,
+  StatusBadge,
+} from '@/components'
+import { PRIORITY_LABELS, PRIORITY_ORDER, STATUS_LABELS, STATUS_ORDER } from '@/config'
+import { projectApi, taskApi } from '@/features'
+import { useApiError, useAuth, useDebouncedValue } from '@/hooks'
+import type { Paginated, Priority, Project, Task, TaskStatus } from '@/types'
+import { basePath } from '@/utils'
 import { TaskForm } from './TaskForm'
-import type { Paginated, Priority, Project, Task, TaskStatus } from '../../types'
 
 type ViewMode = 'list' | 'board'
 type Result = { key: string; data?: Paginated<Task>; error?: string }
 
+// Two modes:
+//  - /projects/:projectId  → the tasks of one project
+//  - /tasks                → every task across the user's projects (admins: all projects)
 export default function TasksPage() {
   const { projectId: rawId } = useParams()
+  const allMode = rawId === undefined
   const projectId = Number(rawId)
   const { user } = useAuth()
   const handleError = useApiError()
 
   const [project, setProject] = useState<Project | null>(null)
   const [projectError, setProjectError] = useState('')
+  // All-tasks mode: projects for the filter and for the form's project picker.
+  const [projects, setProjects] = useState<Project[]>([])
+  const [projectFilter, setProjectFilter] = useState('')
 
   const [view, setView] = useState<ViewMode>('board')
   const [search, setSearch] = useState('')
@@ -47,39 +58,49 @@ export default function TasksPage() {
 
   const debouncedSearch = useDebouncedValue(search)
   const invalidRange = Boolean(dueFrom && dueTo && dueFrom > dueTo)
-  const key = [projectId, page, limit, debouncedSearch, status, priority, dueFrom, dueTo, reloadKey].join('|')
+  const key = [rawId ?? 'all', projectFilter, page, limit, debouncedSearch, status, priority, dueFrom, dueTo, reloadKey].join('|')
 
   useEffect(() => {
     let active = true
-    projectApi
-      .get(projectId)
-      .then((p) => active && setProject(p))
-      .catch((err) => active && setProjectError(handleError(err)))
+    if (allMode) {
+      projectApi
+        .list({ limit: 100 })
+        .then((res) => active && setProjects(res.data))
+        .catch((err) => active && setProjectError(handleError(err)))
+    } else {
+      projectApi
+        .get(projectId)
+        .then((p) => active && setProject(p))
+        .catch((err) => active && setProjectError(handleError(err)))
+    }
     return () => {
       active = false
     }
-  }, [projectId, handleError])
+  }, [allMode, projectId, handleError])
 
   useEffect(() => {
     if (invalidRange) return
     let active = true
-    taskApi
-      .list(projectId, {
-        page,
-        limit,
-        search: debouncedSearch || undefined,
-        status: status || undefined,
-        priority: priority || undefined,
-        due_from: dueFrom || undefined,
-        // Include the whole end day.
-        due_to: dueTo ? `${dueTo}T23:59:59.999Z` : undefined,
-      })
+    const filters = {
+      page,
+      limit,
+      search: debouncedSearch || undefined,
+      status: status || undefined,
+      priority: priority || undefined,
+      due_from: dueFrom || undefined,
+      // Include the whole end day.
+      due_to: dueTo ? `${dueTo}T23:59:59.999Z` : undefined,
+    }
+    const request = allMode
+      ? taskApi.listAll({ ...filters, project_id: projectFilter ? Number(projectFilter) : undefined })
+      : taskApi.list(projectId, filters)
+    request
       .then((data) => active && setResult({ key, data }))
       .catch((err) => active && setResult({ key, error: handleError(err) }))
     return () => {
       active = false
     }
-  }, [key, projectId, page, limit, debouncedSearch, status, priority, dueFrom, dueTo, invalidRange, handleError])
+  }, [key, allMode, projectId, projectFilter, page, limit, debouncedSearch, status, priority, dueFrom, dueTo, invalidRange, handleError])
 
   const reload = useCallback(() => setReloadKey((n) => n + 1), [])
   const resetPage = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1) }
@@ -88,10 +109,10 @@ export default function TasksPage() {
   const error = result?.key === key ? result.error : undefined
   const data = result?.data
   const tasks = data?.data ?? []
-  const filtered = Boolean(debouncedSearch || status || priority || dueFrom || dueTo)
+  const filtered = Boolean(projectFilter || debouncedSearch || status || priority || dueFrom || dueTo)
 
   function clearFilters() {
-    setSearch(''); setStatus(''); setPriority(''); setDueFrom(''); setDueTo(''); setPage(1)
+    setProjectFilter(''); setSearch(''); setStatus(''); setPriority(''); setDueFrom(''); setDueTo(''); setPage(1)
   }
 
   async function confirmDelete() {
@@ -99,7 +120,7 @@ export default function TasksPage() {
     setDeleteBusy(true)
     setDeleteError('')
     try {
-      await taskApi.remove(projectId, deleting.id)
+      await taskApi.remove(deleting.project_id, deleting.id)
       if (tasks.length === 1 && page > 1) setPage(page - 1)
       setDeleting(null)
       reload()
@@ -118,7 +139,7 @@ export default function TasksPage() {
       setResult((r) => (r?.data ? { ...r, data: { ...r.data, data: r.data.data.map((t) => (t.id === task.id ? { ...t, status: s } : t)) } } : r))
     patch(to)
     try {
-      await taskApi.update(projectId, task.id, { status: to })
+      await taskApi.update(task.project_id, task.id, { status: to })
       if (status) reload() // a status filter is active: the card may no longer belong here
     } catch (err) {
       patch(task.status)
@@ -151,7 +172,15 @@ export default function TasksPage() {
 
   const projectsPath = user ? `${basePath(user.role)}/projects` : '/'
 
-  if (!Number.isInteger(projectId) || projectId <= 0 || projectError) {
+  // On the all-tasks page, show which project each task is in.
+  const projectLink = (t: Task) =>
+    allMode && t.project ? (
+      <Link to={`${projectsPath}/${t.project.id}`} className="task-card__project">
+        <Icon name="folder" size={14} /> {t.project.name}
+      </Link>
+    ) : null
+
+  if (!allMode && (!Number.isInteger(projectId) || projectId <= 0 || projectError)) {
     return (
       <div className="panel">
         <EmptyState title="Project not found">{projectError || 'Check the address and try again.'}</EmptyState>
@@ -163,11 +192,20 @@ export default function TasksPage() {
   return (
     <>
       <div className="page__head">
-        <div>
-          <Link to={projectsPath} className="back-link"><Icon name="arrowLeft" size={16} /> Projects</Link>
-          <h1>{project?.name ?? 'Loading…'}{data ? ` (${data.meta.total})` : ''}</h1>
-          <p className="muted">{project?.description || 'Tasks in this project.'}</p>
-        </div>
+        {allMode ? (
+          <div>
+            <h1>Tasks{data ? ` (${data.meta.total})` : ''}</h1>
+            <p className="muted">
+              {user?.role === 'ADMIN' ? 'Every task across all projects.' : 'Every task across your projects.'}
+            </p>
+          </div>
+        ) : (
+          <div>
+            <Link to={projectsPath} className="back-link"><Icon name="arrowLeft" size={16} /> Projects</Link>
+            <h1>{project?.name ?? 'Loading…'}{data ? ` (${data.meta.total})` : ''}</h1>
+            <p className="muted">{project?.description || 'Tasks in this project.'}</p>
+          </div>
+        )}
         <button type="button" className="btn btn--primary" onClick={() => setFormFor({})}>
           <Icon name="plus" size={18} />
           New task
@@ -187,6 +225,15 @@ export default function TasksPage() {
               onChange={(e) => resetPage(setSearch)(e.target.value)}
             />
           </div>
+          {allMode && (
+            <label className="filters__field">
+              <span>Project</span>
+              <select className="field field--select" value={projectFilter} onChange={(e) => resetPage(setProjectFilter)(e.target.value)}>
+                <option value="">All projects</option>
+                {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            </label>
+          )}
           <label className="filters__field">
             <span>Status</span>
             <select className="field field--select" value={status} onChange={(e) => resetPage(setStatus)(e.target.value as TaskStatus | '')}>
@@ -222,6 +269,7 @@ export default function TasksPage() {
         {invalidRange && <p className="field-error">“Due from” must be on or before “Due to”.</p>}
       </div>
 
+      {allMode && projectError && <ErrorNote message={projectError} />}
       {error && <ErrorNote message={error} onRetry={reload} />}
       {moveError && <ErrorNote message={moveError} />}
       {!error && !data && <LoadingBlock label="Loading tasks…" />}
@@ -229,7 +277,11 @@ export default function TasksPage() {
       {!error && data && tasks.length === 0 && view === 'list' && (
         <div className="panel">
           <EmptyState title={filtered ? 'No tasks match these filters' : 'No tasks yet'}>
-            {filtered ? 'Try different filters, or clear them.' : 'Create the first task for this project.'}
+            {filtered
+              ? 'Try different filters, or clear them.'
+              : allMode
+                ? 'Create a task with the “New task” button.'
+                : 'Create the first task for this project.'}
           </EmptyState>
         </div>
       )}
@@ -263,6 +315,7 @@ export default function TasksPage() {
                       <h3>{t.title}</h3>
                       <PriorityBadge priority={t.priority} />
                     </div>
+                    {projectLink(t)}
                     {t.description && <p className="task-card__desc">{t.description}</p>}
                     <div className="task-card__foot">
                       <DueBadge task={t} />
@@ -293,6 +346,7 @@ export default function TasksPage() {
               <thead>
                 <tr>
                   <th scope="col">Task</th>
+                  {allMode && <th scope="col">Project</th>}
                   <th scope="col">Status</th>
                   <th scope="col">Priority</th>
                   <th scope="col">Due</th>
@@ -306,6 +360,7 @@ export default function TasksPage() {
                       <p className="task-title">{t.title}</p>
                       {t.description && <p className="task-desc">{t.description}</p>}
                     </td>
+                    {allMode && <td>{projectLink(t)}</td>}
                     <td><StatusBadge status={t.status} /></td>
                     <td><PriorityBadge priority={t.priority} /></td>
                     <td><DueBadge task={t} /></td>
@@ -328,7 +383,8 @@ export default function TasksPage() {
 
       {formFor && (
         <TaskForm
-          projectId={projectId}
+          projectId={allMode ? undefined : projectId}
+          projects={projects}
           task={formFor.task}
           defaultStatus={formFor.status}
           onClose={() => setFormFor(null)}

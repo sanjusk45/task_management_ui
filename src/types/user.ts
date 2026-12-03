@@ -1,6 +1,6 @@
+// Same shape the backend returns (snake_case, no password_hash)
 import type { Role } from './common'
 
-// Same shape the backend returns (snake_case, no password_hash)
 export interface User {
   id: number
   name: string

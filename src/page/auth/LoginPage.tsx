@@ -1,23 +1,16 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Icon } from '../../components/Icon'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Icon } from '@/components'
+import { useAuth } from '@/hooks'
+import { afterLoginPath, errorMessage } from '@/utils'
 import { AuthLayout, IconField, PasswordToggle } from './AuthLayout'
-import { useAuth } from '../../hooks/useAuth'
-import { errorMessage } from '../../utils/errors'
-import { homePath } from '../../utils/roles'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const DEMO_PASSWORD = 'Password123'
-
-// Seeded by the backend's `npm run db:seed` (admin comes from ADMIN_EMAIL in its .env).
-const demoAccounts = [
-  { label: 'Admin account', email: import.meta.env.VITE_DEMO_ADMIN_EMAIL ?? 'admin@example.com' },
-  { label: 'Member account', email: 'alice@example.com' },
-]
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, sessionExpired } = useAuth()
   const navigate = useNavigate()
+  const from = (useLocation().state as { from?: string } | null)?.from
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -38,7 +31,7 @@ export default function LoginPage() {
     setFormError('')
     try {
       const user = await login(email, password, remember)
-      navigate(homePath(user.role), { replace: true })
+      navigate(afterLoginPath(user.role, from), { replace: true })
     } catch (err) {
       setFormError(errorMessage(err))
       setBusy(false)
@@ -47,6 +40,9 @@ export default function LoginPage() {
 
   return (
     <AuthLayout title="Sign in" subtitle="Welcome back! Enter your details to access your Task Management account.">
+      {sessionExpired && !formError && (
+        <p className="note note--warn" role="status">Your session has expired. Please sign in again.</p>
+      )}
       <form className="form" onSubmit={submit} noValidate>
         <IconField
           id="login-email"
@@ -84,23 +80,6 @@ export default function LoginPage() {
           {busy ? 'Signing in…' : <>Sign in <Icon name="arrowRight" size={18} /></>}
         </button>
       </form>
-
-      <div className="demo">
-        <p className="muted">Demo accounts (password: {DEMO_PASSWORD})</p>
-        <div className="demo__buttons">
-          {demoAccounts.map((a) => (
-            <button
-              key={a.label}
-              type="button"
-              className="btn btn--small"
-              onClick={() => { setEmail(a.email); setPassword(DEMO_PASSWORD); setErrors({}); setFormError('') }}
-            >
-              <Icon name="user" size={16} />
-              {a.label}
-            </button>
-          ))}
-        </div>
-      </div>
 
       <p className="auth__switch">
         New here? <Link to="/signup">Create an account</Link>

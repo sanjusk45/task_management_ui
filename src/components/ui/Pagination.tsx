@@ -1,5 +1,5 @@
+import type { PageMeta } from '@/types'
 import { Icon } from './Icon'
-import type { PageMeta } from '../types'
 
 const PAGE_SIZES = [5, 10, 20, 50]
 

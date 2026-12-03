@@ -1,7 +1,7 @@
+// Runs `load` once (and again on retry). `load` must be stable (a module-level function).
 import { useCallback, useEffect, useState } from 'react'
 import { useApiError } from './useApiError'
 
-// Runs `load` once (and again on retry). `load` must be stable (a module-level function).
 export function useLoader<T>(load: () => Promise<T>) {
   const handleError = useApiError()
   const [attempt, setAttempt] = useState(0)

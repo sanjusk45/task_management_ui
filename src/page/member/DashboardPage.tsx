@@ -1,3 +1,4 @@
+// GET /api/dashboard/member — only the projects this person owns.
 import {
   ActivityPanel,
   CalendarPanel,
@@ -5,14 +6,13 @@ import {
   ProjectTimelinePanel,
   StatusPanel,
   SummaryStats,
-} from '../../components/dashboard/DashboardWidgets'
-import { ErrorNote, LoadingBlock } from '../../components/Feedback'
-import { StatCard } from '../../components/StatCard'
-import { dashboardApi } from '../../features'
-import { useAuth } from '../../hooks/useAuth'
-import { useLoader } from '../../hooks/useLoader'
+  ErrorNote,
+  LoadingBlock,
+  StatCard,
+} from '@/components'
+import { dashboardApi } from '@/features'
+import { useAuth, useLoader } from '@/hooks'
 
-// GET /api/dashboard/member — only the projects this person owns.
 export default function MemberDashboardPage() {
   const { user } = useAuth()
   const { data, error, loading, retry } = useLoader(dashboardApi.member)

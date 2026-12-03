@@ -11,6 +11,8 @@ export interface Task {
   assigned_to: number | null
   created_at: string
   updated_at: string
+  /** Only on GET /tasks (tasks across projects). */
+  project?: { id: number; name: string }
 }
 
 export interface TaskInput {
@@ -23,6 +25,7 @@ export interface TaskInput {
 }
 
 export interface TaskFilters {
+  project_id?: number
   status?: TaskStatus
   priority?: Priority
   due_from?: string

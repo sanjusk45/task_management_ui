@@ -1,5 +1,5 @@
-import { api } from '../lib/apiClient'
-import type { Paginated, Project, ProjectInput } from '../types'
+import { api } from '@/lib'
+import type { Paginated, Project, ProjectInput } from '@/types'
 
 export const projectApi = {
   list: (params: { page?: number; limit?: number; search?: string } = {}) =>

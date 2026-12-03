@@ -1,4 +1,5 @@
-import type { DashboardSummary, Role, Task } from './index'
+import type { Role } from './common'
+import type { DashboardSummary, Task } from './task'
 
 export interface DashboardTask extends Task {
   project_name: string

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Modal } from '../../components/Modal'
-import { projectApi } from '../../features'
-import { useApiError } from '../../hooks/useApiError'
-import type { Project } from '../../types'
+import { Drawer } from '@/components'
+import { projectApi } from '@/features'
+import { useApiError } from '@/hooks'
+import type { Project } from '@/types'
 
 interface Props {
   project?: Project
@@ -10,6 +10,7 @@ interface Props {
   onSaved: () => void
 }
 
+// Create / edit a project in a side drawer.
 export function ProjectForm({ project, onClose, onSaved }: Props) {
   const handleError = useApiError()
   const [name, setName] = useState(project?.name ?? '')
@@ -38,7 +39,11 @@ export function ProjectForm({ project, onClose, onSaved }: Props) {
   }
 
   return (
-    <Modal title={project ? 'Edit project' : 'New project'} onClose={onClose}>
+    <Drawer
+      title={project ? 'Edit project' : 'New project'}
+      subtitle={project ? `Update “${project.name}”.` : 'Give the project a name; you can add tasks to it next.'}
+      onClose={onClose}
+    >
       <form className="form" onSubmit={submit} noValidate>
         <div>
           <label className="label" htmlFor="project-name">Project name</label>
@@ -47,6 +52,7 @@ export function ProjectForm({ project, onClose, onSaved }: Props) {
             className="field"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Website Redesign"
             aria-invalid={nameError ? true : undefined}
             aria-describedby={nameError ? 'project-name-error' : undefined}
             autoFocus
@@ -58,9 +64,10 @@ export function ProjectForm({ project, onClose, onSaved }: Props) {
           <textarea
             id="project-description"
             className="field"
-            rows={4}
+            rows={5}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            placeholder="Optional: what is this project about?"
           />
         </div>
         {formError && <p className="note note--error" role="alert">{formError}</p>}
@@ -71,6 +78,6 @@ export function ProjectForm({ project, onClose, onSaved }: Props) {
           </button>
         </div>
       </form>
-    </Modal>
+    </Drawer>
   )
 }

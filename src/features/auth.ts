@@ -1,5 +1,5 @@
-import { api, tokenStore } from '../lib/apiClient'
-import type { AuthResponse, User } from '../types'
+import { api, tokenStore } from '@/lib'
+import type { AuthResponse, User } from '@/types'
 
 export const authApi = {
   async signup(input: { name: string; email: string; password: string }): Promise<AuthResponse> {
@@ -15,5 +15,6 @@ export const authApi = {
   },
   me: () => api.get<{ user: User }>('/auth/me'),
   hasSession: () => tokenStore.get() !== null,
+  expiresAt: () => tokenStore.expiresAt(),
   logout: () => tokenStore.clear(),
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react'
-import { Icon } from '../../components/Icon'
+import { Icon } from '@/components'
 
 const slides = [
   {

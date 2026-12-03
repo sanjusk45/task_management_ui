@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Icon } from '../../components/Icon'
+import { Icon } from '@/components'
+import { useAuth } from '@/hooks'
+import { errorMessage, homePath } from '@/utils'
 import { AuthLayout, IconField, PasswordToggle } from './AuthLayout'
-import { useAuth } from '../../hooks/useAuth'
-import { errorMessage } from '../../utils/errors'
-import { homePath } from '../../utils/roles'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

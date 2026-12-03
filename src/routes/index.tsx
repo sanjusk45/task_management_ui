@@ -1,12 +1,13 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { AppLayout } from '../components/layout/AppLayout'
-import { EmptyState } from '../components/Feedback'
-import AdminDashboardPage from '../page/admin/DashboardPage'
-import LoginPage from '../page/auth/LoginPage'
-import SignupPage from '../page/auth/SignupPage'
-import MemberDashboardPage from '../page/member/DashboardPage'
-import ProjectsPage from '../page/projects/ProjectsPage'
-import TasksPage from '../page/tasks/TasksPage'
+import { AppLayout, EmptyState } from '@/components'
+import {
+  AdminDashboardPage,
+  LoginPage,
+  MemberDashboardPage,
+  ProjectsPage,
+  SignupPage,
+  TasksPage,
+} from '@/page'
 import { HomeRedirect, PublicOnly, RequireRole } from './guards'
 
 export const router = createBrowserRouter([
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
           { path: 'dashboard', element: <MemberDashboardPage /> },
           { path: 'projects', element: <ProjectsPage /> },
           { path: 'projects/:projectId', element: <TasksPage /> },
+          { path: 'tasks', element: <TasksPage /> },
         ],
       },
     ],
@@ -44,6 +46,7 @@ export const router = createBrowserRouter([
           { path: 'dashboard', element: <AdminDashboardPage /> },
           { path: 'projects', element: <ProjectsPage /> },
           { path: 'projects/:projectId', element: <TasksPage /> },
+          { path: 'tasks', element: <TasksPage /> },
         ],
       },
     ],

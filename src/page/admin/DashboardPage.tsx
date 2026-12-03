@@ -1,6 +1,6 @@
-import { Avatar } from '../../components/Avatar'
-import { Badge } from '../../components/Badge'
 import {
+  Avatar,
+  Badge,
   ActivityPanel,
   CalendarPanel,
   OverduePanel,
@@ -8,13 +8,14 @@ import {
   ProjectTimelinePanel,
   StatusPanel,
   SummaryStats,
-} from '../../components/dashboard/DashboardWidgets'
-import { ErrorNote, LoadingBlock } from '../../components/Feedback'
-import { ProgressBar } from '../../components/ProgressBar'
-import { StatCard } from '../../components/StatCard'
-import { dashboardApi } from '../../features'
-import { useLoader } from '../../hooks/useLoader'
-import type { MemberStat } from '../../types/dashboard'
+  ErrorNote,
+  LoadingBlock,
+  ProgressBar,
+  StatCard,
+} from '@/components'
+import { dashboardApi } from '@/features'
+import { useLoader } from '@/hooks'
+import type { MemberStat } from '@/types'
 
 function TeamWorkload({ members }: { members: MemberStat[] }) {
   return (

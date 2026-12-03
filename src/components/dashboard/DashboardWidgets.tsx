@@ -1,16 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { AreaChart } from '../AreaChart'
-import { Badge } from '../Badge'
-import { DonutChart } from '../DonutChart'
-import { EmptyState } from '../Feedback'
-import { Icon } from '../Icon'
-import { ProgressBar } from '../ProgressBar'
-import { StatCard } from '../StatCard'
-import { dueInfo, formatDate } from '../../utils/format'
-import { basePath } from '../../utils/roles'
-import type { Role } from '../../types'
-import type { DashboardTask, MemberDashboard } from '../../types/dashboard'
+import type { Role, DashboardTask, MemberDashboard } from '@/types'
+import { dueInfo, formatDate, basePath } from '@/utils'
+import { AreaChart, DonutChart } from '../charts'
+import { Badge, EmptyState, Icon, ProgressBar, StatCard } from '../ui'
 
 const projectUrl = (role: Role, id: number) => `${basePath(role)}/projects/${id}`
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)

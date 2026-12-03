@@ -75,20 +75,30 @@ ul { margin: 0; padding: 0; list-style: none; }
 .panel__grip { color: var(--faint); display: grid; }
 
 /* ---- App shell ----------------------------------------------------------- */
-.app { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 1.5rem; min-height: 100vh; padding: 1.2rem; }
-.app__main { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.app { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 1.5rem; min-height: 100vh; }
+.app__main { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; padding: 1.2rem 1.2rem 1.2rem 0; }
 .page { display: flex; flex-direction: column; gap: 1.5rem; width: 100%; max-width: 84rem; margin: 0 auto; }
 .page__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .page__head p { margin-top: 0.15rem; }
 .app__scrim { display: none; }
 
+/* ---- Scrollbars: thin, rounded, in the theme colours ------------------------------------------ */
+/* Firefox (Chrome / Edge use the ::-webkit-scrollbar rules below, which allow a slimmer bar). */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: rgba(110, 120, 160, 0.45) transparent; }
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(110, 120, 160, 0.45); }
+::-webkit-scrollbar-thumb:hover { background: rgba(80, 90, 140, 0.7); }
+
 /* ---- Sidebar --------------------------------------------------------------- */
 .sidebar {
-  position: sticky; top: 1.2rem;
+  position: sticky; top: 0;
   display: flex; flex-direction: column; gap: 1.6rem;
-  height: calc(100vh - 2.4rem);
+  height: 100vh;
   padding: 1.4rem 1rem;
-  border-radius: 26px;
+  border-radius: 0;
   background: var(--surface);
   border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow: var(--raise);
@@ -142,12 +152,24 @@ ul { margin: 0; padding: 0; list-style: none; }
 .sidebar .sidebar__foot .btn:hover { background: rgba(255, 255, 255, 0.2); }
 .sidebar :focus-visible { outline-color: #fff; }
 
+/* Collapse toggle and icons-only mode (desktop only). */
+.brand__toggle { padding: 0; border: 0; cursor: pointer; transition: transform 0.15s ease, background 0.15s ease; }
+.sidebar .brand__toggle:hover { background: rgba(255, 255, 255, 0.26); transform: scale(1.06); }
+.brand__toggle:active { transform: scale(0.96); }
+.app { transition: grid-template-columns 0.2s ease; }
+.app.is-collapsed { grid-template-columns: 5.2rem minmax(0, 1fr); }
+.sidebar.is-collapsed { padding-left: 0.7rem; padding-right: 0.7rem; align-items: stretch; }
+.sidebar.is-collapsed .sidebar__text { display: none; }
+.sidebar.is-collapsed .brand { justify-content: center; padding: 0; }
+.sidebar.is-collapsed .nav__link { justify-content: center; padding: 0.8rem 0; }
+.sidebar.is-collapsed .usercard { justify-content: center; padding: 0.5rem 0; }
+.sidebar.is-collapsed .sidebar__foot .btn { padding: 0; }
+
 /* ---- Top bar ------------------------------------------------------------------ */
-.topbar { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 0.9rem; }
+.topbar { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 1.4rem; }
+/* Square header, flush with the top of the window, the right edge and the sidebar. */
+.topbar.panel { margin: -1.2rem -1.2rem 0 -1.5rem; border-radius: 0; border-width: 0 0 1px; box-shadow: 0 6px 16px rgba(170, 176, 210, 0.35); }
 .topbar .topbar__menu { display: none; }
-.topbar__search { position: relative; flex: 1 1 20rem; max-width: 26rem; color: var(--faint); }
-.topbar__search svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.topbar__search .field { min-height: 2.6rem; padding-left: 2.7rem; border-radius: 999px; }
 .topbar__right { display: flex; align-items: center; gap: 0.9rem; margin-left: auto; }
 .today {
   display: inline-flex; align-items: center; gap: 0.5rem;
@@ -158,6 +180,17 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: 3px 3px 8px rgba(30, 120, 70, 0.3), -3px -3px 8px var(--sl);
 }
 .today small { display: block; font-size: 0.7rem; font-weight: 600; opacity: 0.85; }
+.session-timer {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem; font-weight: 700; white-space: nowrap; color: #1d2f6b;
+  border-radius: 12px; background: var(--surface); box-shadow: var(--inset-sm);
+}
+.session-timer svg { color: #2f6fd6; }
+.session-timer__time { display: block; font-variant-numeric: tabular-nums; }
+.session-timer small { display: block; font-size: 0.7rem; font-weight: 600; color: var(--muted); }
+.session-timer.is-warn { color: #a15c00; }
+.session-timer.is-warn svg { color: #d98200; }
 .topbar__user { display: flex; align-items: center; gap: 0.6rem; }
 .topbar__user-text { line-height: 1.25; }
 .topbar__user-text strong { display: block; font-size: 0.9rem; }
@@ -388,6 +421,8 @@ textarea.field { resize: vertical; min-height: 6rem; }
 .task-card.is-dragging { opacity: 0.45; }
 .task-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
 .task-card__desc { font-size: 0.85rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.task-card__project { display: inline-flex; align-items: center; gap: 0.35rem; align-self: flex-start; font-size: 0.78rem; font-weight: 600; text-decoration: none; color: var(--muted); }
+.task-card__project:hover { color: var(--accent-dark); }
 .task-card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .task-card .row-actions { gap: 0.4rem; }
 .task-card .btn--icon { width: 2rem; min-height: 2rem; }
@@ -398,6 +433,7 @@ textarea.field { resize: vertical; min-height: 6rem; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.8rem 1.1rem; border-radius: var(--radius-sm); box-shadow: var(--inset-sm); font-weight: 600; }
 .note--error { color: var(--bad); }
+.note--warn { justify-content: center; margin-bottom: 1.2rem; color: #a15c00; }
 .empty { padding: 1.6rem 1rem; text-align: center; }
 .empty p { margin-top: 0.35rem; color: var(--muted); }
 
@@ -407,13 +443,31 @@ textarea.field { resize: vertical; min-height: 6rem; }
 .modal:focus { outline: none; }
 .modal__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
 
+/* ---- Side drawer (create / edit forms) ----------------------------------------------------- */
+/* No blur or dimming: the page stays fully visible behind the drawer. A click on it still closes the drawer. */
+.drawer-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: flex-end; background: transparent; }
+.drawer {
+  display: flex; flex-direction: column; width: min(30rem, 100%); height: 100%;
+  background: var(--surface); box-shadow: -18px 0 40px rgba(30, 36, 60, 0.25);
+  animation: drawer-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.drawer:focus { outline: none; }
+.drawer__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1.4rem 1.5rem 1.1rem; border-bottom: 1px solid rgba(120, 130, 170, 0.18); }
+.drawer__head p { margin-top: 0.2rem; font-size: 0.9rem; }
+.drawer__body { flex: 1; min-height: 0; overflow-y: auto; padding: 1.4rem 1.5rem; }
+/* The form fills the drawer and keeps its buttons pinned to the bottom. */
+.drawer__body .form { min-height: 100%; }
+.drawer__body .form__actions { margin-top: auto; padding-top: 1.2rem; }
+.drawer .form__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+
 /* ---- Not found ------------------------------------------------------------------------------- */
 .auth { display: grid; place-items: center; min-height: 100vh; padding: 1.5rem; }
 .auth__card { width: min(26rem, 100%); padding: 2rem; }
 .auth__switch { margin-top: 1.2rem; text-align: center; color: var(--muted); }
 
 /* ---- Login / signup: split layout ------------------------------------------------------------- */
-.auth-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; background: #3a1fb8; }
+.auth-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); height: 100vh; height: 100dvh; min-height: 34rem; overflow: hidden; background: #3a1fb8; }
 .auth-hero {
   position: relative; display: flex; flex-direction: column; gap: 1.5rem;
   padding: clamp(1.5rem, 4vw, 3.2rem); color: #fff; overflow: hidden;
@@ -426,7 +480,7 @@ textarea.field { resize: vertical; min-height: 6rem; }
 .auth-hero::before { width: 46rem; height: 46rem; right: -18rem; top: 30%; opacity: 0.45; }
 .auth-hero::after { width: 3.5rem; height: 3.5rem; right: 18%; top: 64%; opacity: 0.9; }
 .auth-hero__brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.9rem; font-size: 1.35rem; font-weight: 800; }
-.auth-hero__art { position: relative; z-index: 1; align-self: center; width: min(26rem, 80%); height: auto; filter: drop-shadow(0 30px 40px rgba(20, 5, 80, 0.45)); }
+.auth-hero__art { position: relative; z-index: 1; flex: 0 1 auto; align-self: center; min-height: 0; width: auto; max-width: 80%; height: min(36vh, 21rem); filter: drop-shadow(0 30px 40px rgba(20, 5, 80, 0.45)); }
 .auth-hero__copy { position: relative; z-index: 1; margin-top: auto; max-width: 34rem; animation: fade-up 0.5s ease both; }
 .auth-hero__eyebrow { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); }
 .auth-hero__eyebrow::after { content: ''; display: block; width: 6rem; height: 3px; margin-top: 0.7rem; border-radius: 3px; background: #a58cff; }
@@ -446,7 +500,7 @@ textarea.field { resize: vertical; min-height: 6rem; }
 .auth-hero__buttons button:hover { background: rgba(255, 255, 255, 0.18); }
 @keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-.auth-side { position: relative; z-index: 2; display: grid; place-items: center; padding: clamp(1.2rem, 4vw, 3rem); margin-left: -2.2rem; border-radius: 2.2rem 0 0 2.2rem; background: #e9ebf5; }
+.auth-side { position: relative; display: grid; place-items: safe center; min-height: 0; overflow-y: auto; padding: clamp(1.2rem, 3vh, 3rem) clamp(1.2rem, 4vw, 3rem); background: #e9ebf5; }
 .auth-card { width: min(31rem, 100%); padding: 2.4rem clamp(1.3rem, 3vw, 2.6rem); text-align: center; border-radius: 28px; background: #e9ebf5; box-shadow: 14px 14px 30px rgba(170, 176, 210, 0.75), -14px -14px 30px rgba(255, 255, 255, 0.95); }
 .auth-card .form { text-align: left; }
 .auth-card__app { margin-top: 0.9rem; font-size: 1.35rem; font-weight: 800; }
@@ -466,9 +520,25 @@ textarea.field { resize: vertical; min-height: 6rem; }
 .checkbox__box { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; color: transparent; border-radius: 7px; box-shadow: var(--inset-sm); }
 .checkbox input:checked + .checkbox__box { color: #fff; background: linear-gradient(145deg, #7b61ff, #4f35d6); box-shadow: var(--raise-xs); }
 .checkbox input:focus-visible + .checkbox__box { outline: 3px solid var(--accent); outline-offset: 2px; }
-.demo { margin-top: 1.5rem; padding: 1rem; text-align: center; border-radius: var(--radius-sm); box-shadow: var(--inset-sm); }
-.demo p { margin-bottom: 0.7rem; font-size: 0.86rem; font-weight: 600; }
-.demo__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+
+/* Short screens (laptops): tighten the login card and hero so everything fits without scrolling. */
+@media (max-height: 54rem) and (min-width: 62.01rem) {
+  .auth-hero { gap: 1rem; }
+  .auth-hero__title { margin-top: 0.8rem; font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+  .auth-hero__text { margin-top: 0.6rem; font-size: 1rem; }
+  .auth-card { padding: 1.6rem clamp(1.3rem, 3vw, 2.2rem); }
+  .auth-card .brand__mark--lg { width: 3.4rem; height: 3.4rem; border-radius: 16px; }
+  .auth-card__app { margin-top: 0.5rem; font-size: 1.1rem; }
+  .auth-card h1 { margin-top: 0.2rem; font-size: 1.8rem; }
+  .auth-card__sub { margin: 0.3rem auto 1.1rem; font-size: 0.92rem; }
+  .auth-card .form { gap: 0.8rem; }
+  .auth-card .icon-field__input { min-height: 2.9rem; }
+  .auth-card   .auth-card .auth__switch { margin-top: 0.8rem; }
+}
+@media (max-height: 42rem) and (min-width: 62.01rem) {
+  .auth-hero__text { display: none; }
+  .auth-card .brand__mark--lg, .auth-card__app { display: none; }
+}
 
 /* ---- Responsive ------------------------------------------------------------------------------ */
 @media (max-width: 75rem) {
@@ -478,25 +548,33 @@ textarea.field { resize: vertical; min-height: 6rem; }
 
 @media (max-width: 62rem) {
   .dash-row--main, .dash-row--two, .dash-row--three { grid-template-columns: minmax(0, 1fr); }
-  .auth-split { grid-template-columns: minmax(0, 1fr); }
-  .auth-hero__art { width: min(14rem, 60%); }
-  .auth-side { margin-left: 0; margin-top: -2rem; border-radius: 2.2rem 2.2rem 0 0; }
+  .auth-split { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 100vh; overflow: visible; }
+  .auth-hero__art { height: auto; width: min(14rem, 60%); }
+  .auth-side { overflow: visible; }
+
 }
 
 @media (max-width: 56rem) {
   .app { display: block; padding: 0.8rem; }
+  .app__main { padding: 0; }
   .app__main { gap: 1.1rem; }
-  .sidebar { position: fixed; z-index: 40; top: 0.6rem; bottom: 0.6rem; left: 0.6rem; width: 16rem; height: auto; transform: translateX(-110%); transition: transform 0.2s ease; }
+  .sidebar { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: 16rem; height: auto; transform: translateX(-110%); transition: transform 0.2s ease; }
   .sidebar.is-open { transform: none; }
+  .brand__toggle { pointer-events: none; }
+  .sidebar.is-collapsed .sidebar__text { display: revert; }
+  .sidebar.is-collapsed .nav__link { justify-content: flex-start; padding: 0.72rem 0.9rem; }
+  .sidebar.is-collapsed .brand { justify-content: flex-start; padding: 0 0.4rem; }
+  .sidebar.is-collapsed .usercard { justify-content: flex-start; padding: 0.7rem; }
+  .sidebar.is-collapsed { padding: 1.4rem 1rem; }
   .app__scrim { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(30, 36, 60, 0.35); }
   .topbar .topbar__menu { display: grid; }
-  .topbar__user-text, .today small { display: none; }
+  .topbar.panel { margin: -0.8rem -0.8rem 0; padding: 0.7rem 0.8rem; }
+  .topbar__user-text, .today small, .session-timer small { display: none; }
 }
 
 @media (max-width: 40rem) {
   .auth-hero__art, .auth-hero__text { display: none; }
-  .topbar__search { display: none; }
-}
+  }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

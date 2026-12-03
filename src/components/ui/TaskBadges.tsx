@@ -1,7 +1,7 @@
+import { PRIORITY_LABELS, STATUS_LABELS } from '@/config'
+import type { Priority, Task, TaskStatus } from '@/types'
+import { dueInfo } from '@/utils'
 import { Badge, type BadgeTone } from './Badge'
-import { PRIORITY_LABELS, STATUS_LABELS } from '../config/constants'
-import { dueInfo } from '../utils/format'
-import type { Priority, Task, TaskStatus } from '../types'
 
 const statusTone: Record<TaskStatus, BadgeTone> = { TODO: 'neutral', IN_PROGRESS: 'info', DONE: 'success' }
 const priorityTone: Record<Priority, BadgeTone> = { LOW: 'neutral', MEDIUM: 'warn', HIGH: 'danger' }
