@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Modal } from '../../../components/Modal'
-import { projectApi } from '../api/projectApi'
-import { useApiError } from '../../../hooks/useApiError'
-import type { Project } from '../../../types'
+import { Modal } from '../../components/Modal'
+import { projectApi } from '../../features'
+import { useApiError } from '../../hooks/useApiError'
+import type { Project } from '../../types'
 
 interface Props {
   project?: Project

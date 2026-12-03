@@ -1,36 +1,58 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Avatar } from '../../../components/Avatar'
-import { Badge } from '../../../components/Badge'
-import { EmptyState, ErrorNote, LoadingBlock } from '../../../components/Feedback'
-import { Icon } from '../../../components/Icon'
-import { Modal } from '../../../components/Modal'
-import { useApiError } from '../../../hooks/useApiError'
-import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
-import { formatDate, projectCode } from '../../../utils/format'
-import { projectApi } from '../api/projectApi'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Avatar } from '../../components/Avatar'
+import { Badge } from '../../components/Badge'
+import { EmptyState, ErrorNote, LoadingBlock } from '../../components/Feedback'
+import { Icon } from '../../components/Icon'
+import { Modal } from '../../components/Modal'
+import { Pagination } from '../../components/Pagination'
+import { useApiError } from '../../hooks/useApiError'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
+import { formatDate, projectCode } from '../../utils/format'
+import { basePath } from '../../utils/roles'
+import { projectApi } from '../../features'
+import { useAuth } from '../../hooks/useAuth'
 import { ProjectForm } from './ProjectForm'
-import type { Paginated, Project, Role } from '../../../types'
+import type { Paginated, Project } from '../../types'
 
 type ViewMode = 'table' | 'grid'
 type Result = { key: string; data?: Paginated<Project>; error?: string }
 
-const PAGE_SIZES = [5, 10, 20]
-
-export function ProjectsView({ role }: { role: Role }) {
+export default function ProjectsPage() {
+  const { user } = useAuth()
+  const role = user?.role ?? 'MEMBER'
   const isAdmin = role === 'ADMIN'
+  // ?search=… comes from the top bar search, ?new=1 from the sidebar "Create Project" button.
+  const [params, setParams] = useSearchParams()
+  const tasksPath = (p: Project) => `${basePath(role)}/projects/${p.id}`
   const handleError = useApiError()
 
   const [view, setView] = useState<ViewMode>('table')
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(() => params.get('search') ?? '')
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(10)
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState<Result | null>(null)
 
-  const [formFor, setFormFor] = useState<Project | 'new' | null>(null)
+  const [formFor, setFormFor] = useState<Project | 'new' | null>(() => (params.get('new') ? 'new' : null))
   const [deleting, setDeleting] = useState<Project | null>(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+
+  const urlSearch = params.get('search')
+  const urlNew = params.get('new')
+  const [seenParams, setSeenParams] = useState(params.toString())
+  if (params.toString() !== seenParams) {
+    setSeenParams(params.toString())
+    if (urlSearch !== null) { setSearch(urlSearch); setPage(1) }
+    if (urlNew) setFormFor('new')
+  }
+  const clearNewParam = () => {
+    if (!urlNew) return
+    const next = new URLSearchParams(params)
+    next.delete('new')
+    setParams(next, { replace: true })
+  }
 
   const debouncedSearch = useDebouncedValue(search)
   const key = `${page}|${limit}|${debouncedSearch}|${reloadKey}`
@@ -156,7 +178,7 @@ export function ProjectsView({ role }: { role: Role }) {
                       <div className="cell-project">
                         <span className="cell-project__icon"><Icon name="folder" size={18} /></span>
                         <div>
-                          <p className="cell-project__name">{p.name}</p>
+                          <Link className="cell-project__name project-link" to={tasksPath(p)}>{p.name}</Link>
                           {p.description && <p className="cell-project__desc">{p.description}</p>}
                         </div>
                       </div>
@@ -194,7 +216,7 @@ export function ProjectsView({ role }: { role: Role }) {
                 <span className="cell-project__icon"><Icon name="folder" size={18} /></span>
                 <span className="code">{projectCode(p.id)}</span>
               </div>
-              <h3>{p.name}</h3>
+              <h3><Link className="project-link" to={tasksPath(p)}>{p.name}</Link></h3>
               <p className="muted project-card__desc">{p.description ?? 'No description'}</p>
               <div className="project-card__foot">
                 <Badge tone={p._count?.tasks ? 'info' : 'neutral'}>{p._count?.tasks ?? 0} tasks</Badge>
@@ -206,34 +228,15 @@ export function ProjectsView({ role }: { role: Role }) {
         </div>
       )}
 
-      {!error && meta && meta.total > 0 && (
-        <nav className="pagination" aria-label="Pagination">
-          <p className="muted">
-            Showing {(meta.page - 1) * meta.limit + 1}–{Math.min(meta.page * meta.limit, meta.total)} of {meta.total}
-          </p>
-          <div className="pagination__controls">
-            <label className="pagination__size">
-              <span className="sr-only">Rows per page</span>
-              <select className="field field--select" value={limit} onChange={(e) => { setLimit(Number(e.target.value)); setPage(1) }}>
-                {PAGE_SIZES.map((n) => <option key={n} value={n}>{n} per page</option>)}
-              </select>
-            </label>
-            <button type="button" className="btn btn--icon" disabled={meta.page <= 1} onClick={() => setPage(page - 1)} aria-label="Previous page">
-              <Icon name="chevronLeft" size={18} />
-            </button>
-            <span className="pagination__page">Page {meta.page} of {meta.totalPages}</span>
-            <button type="button" className="btn btn--icon" disabled={meta.page >= meta.totalPages} onClick={() => setPage(page + 1)} aria-label="Next page">
-              <Icon name="chevronRight" size={18} />
-            </button>
-          </div>
-        </nav>
+      {!error && meta && (
+        <Pagination meta={meta} onPage={setPage} onLimit={(n) => { setLimit(n); setPage(1) }} />
       )}
 
       {formFor && (
         <ProjectForm
           project={formFor === 'new' ? undefined : formFor}
-          onClose={() => setFormFor(null)}
-          onSaved={() => { setFormFor(null); reload() }}
+          onClose={() => { setFormFor(null); clearNewParam() }}
+          onSaved={() => { setFormFor(null); clearNewParam(); reload() }}
         />
       )}
 

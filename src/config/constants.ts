@@ -16,8 +16,4 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   HIGH: 'High',
 }
 
-export const DEFAULT_PAGE_SIZE = 10
-
-// Mock mode lets the UI run without the backend. Set VITE_USE_MOCK=false to use the real API.
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api'

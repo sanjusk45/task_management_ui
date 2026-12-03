@@ -2,11 +2,11 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { AppLayout } from '../components/layout/AppLayout'
 import { EmptyState } from '../components/Feedback'
 import AdminDashboardPage from '../page/admin/DashboardPage'
-import AdminProjectsPage from '../page/admin/ProjectsPage'
 import LoginPage from '../page/auth/LoginPage'
 import SignupPage from '../page/auth/SignupPage'
 import MemberDashboardPage from '../page/member/DashboardPage'
-import MemberProjectsPage from '../page/member/ProjectsPage'
+import ProjectsPage from '../page/projects/ProjectsPage'
+import TasksPage from '../page/tasks/TasksPage'
 import { HomeRedirect, PublicOnly, RequireRole } from './guards'
 
 export const router = createBrowserRouter([
@@ -27,7 +27,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="dashboard" replace /> },
           { path: 'dashboard', element: <MemberDashboardPage /> },
-          { path: 'projects', element: <MemberProjectsPage /> },
+          { path: 'projects', element: <ProjectsPage /> },
+          { path: 'projects/:projectId', element: <TasksPage /> },
         ],
       },
     ],
@@ -41,7 +42,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="dashboard" replace /> },
           { path: 'dashboard', element: <AdminDashboardPage /> },
-          { path: 'projects', element: <AdminProjectsPage /> },
+          { path: 'projects', element: <ProjectsPage /> },
+          { path: 'projects/:projectId', element: <TasksPage /> },
         ],
       },
     ],

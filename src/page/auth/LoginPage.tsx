@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AuthCard } from '../../features/auth/components/AuthCard'
+import { Icon } from '../../components/Icon'
+import { AuthLayout, IconField, PasswordToggle } from './AuthLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { errorMessage } from '../../utils/errors'
 import { homePath } from '../../utils/roles'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const DEMO_PASSWORD = 'Password123'
 
+// Seeded by the backend's `npm run db:seed` (admin comes from ADMIN_EMAIL in its .env).
 const demoAccounts = [
-  { label: 'Admin account', email: 'admin@example.com' },
+  { label: 'Admin account', email: import.meta.env.VITE_DEMO_ADMIN_EMAIL ?? 'admin@example.com' },
   { label: 'Member account', email: 'alice@example.com' },
 ]
 
@@ -17,6 +20,8 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [remember, setRemember] = useState(true)
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -32,7 +37,7 @@ export default function LoginPage() {
     setBusy(true)
     setFormError('')
     try {
-      const user = await login(email, password)
+      const user = await login(email, password, remember)
       navigate(homePath(user.role), { replace: true })
     } catch (err) {
       setFormError(errorMessage(err))
@@ -41,54 +46,56 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard title="Sign in" subtitle="Use your account to open your projects.">
+    <AuthLayout title="Sign in" subtitle="Welcome back! Enter your details to access your Task Management account.">
       <form className="form" onSubmit={submit} noValidate>
-        <div>
-          <label className="label" htmlFor="login-email">Email</label>
-          <input
-            id="login-email"
-            className="field"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={errors.email ? true : undefined}
-            aria-describedby={errors.email ? 'login-email-error' : undefined}
-          />
-          {errors.email && <p id="login-email-error" className="field-error">{errors.email}</p>}
-        </div>
-        <div>
-          <label className="label" htmlFor="login-password">Password</label>
-          <input
-            id="login-password"
-            className="field"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={errors.password ? true : undefined}
-            aria-describedby={errors.password ? 'login-password-error' : undefined}
-          />
-          {errors.password && <p id="login-password-error" className="field-error">{errors.password}</p>}
-        </div>
+        <IconField
+          id="login-email"
+          label="Email address"
+          icon="mail"
+          type="email"
+          autoComplete="email"
+          placeholder="Enter your email address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email}
+        />
+        <IconField
+          id="login-password"
+          label="Password"
+          icon="lock"
+          type={showPassword ? 'text' : 'password'}
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+          trailing={<PasswordToggle shown={showPassword} onToggle={() => setShowPassword((s) => !s)} />}
+        />
+
+        <label className="checkbox">
+          <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+          <span className="checkbox__box" aria-hidden="true"><Icon name="check" size={14} /></span>
+          Keep me signed in
+        </label>
 
         {formError && <p className="note note--error" role="alert">{formError}</p>}
 
-        <button type="submit" className="btn btn--primary btn--block" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
+        <button type="submit" className="btn btn--primary btn--block btn--lg" disabled={busy}>
+          {busy ? 'Signing in…' : <>Sign in <Icon name="arrowRight" size={18} /></>}
         </button>
       </form>
 
       <div className="demo">
-        <p className="muted">Demo accounts (password: Password123)</p>
+        <p className="muted">Demo accounts (password: {DEMO_PASSWORD})</p>
         <div className="demo__buttons">
           {demoAccounts.map((a) => (
             <button
-              key={a.email}
+              key={a.label}
               type="button"
               className="btn btn--small"
-              onClick={() => { setEmail(a.email); setPassword('Password123'); setErrors({}); setFormError('') }}
+              onClick={() => { setEmail(a.email); setPassword(DEMO_PASSWORD); setErrors({}); setFormError('') }}
             >
+              <Icon name="user" size={16} />
               {a.label}
             </button>
           ))}
@@ -98,6 +105,6 @@ export default function LoginPage() {
       <p className="auth__switch">
         New here? <Link to="/signup">Create an account</Link>
       </p>
-    </AuthCard>
+    </AuthLayout>
   )
 }

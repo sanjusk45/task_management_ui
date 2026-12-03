@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { authApi } from '../api/authApi'
+import { authApi } from '../features'
 import { AuthContext, type AuthContextValue } from './authContext'
-import type { User } from '../../../types'
+import type { User } from '../types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -21,8 +21,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [checking])
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await authApi.login({ email, password })
+  const login = useCallback(async (email: string, password: string, remember = true) => {
+    const res = await authApi.login({ email, password }, remember)
     setUser(res.user)
     return res.user
   }, [])

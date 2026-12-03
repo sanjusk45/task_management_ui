@@ -5,7 +5,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { basePath } from '../../utils/roles'
 
 const links: { to: string; label: string; icon: IconName }[] = [
-  { to: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { to: 'dashboard', label: 'Dashboard', icon: 'home' },
   { to: 'projects', label: 'Projects', icon: 'folder' },
 ]
 
@@ -17,11 +17,12 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
   return (
     <aside className={`sidebar${open ? ' is-open' : ''}`} aria-label="Main navigation">
       <div className="brand">
-        <span className="brand__mark"><Icon name="tasks" size={22} /></span>
-        <span className="brand__name">TaskFlow</span>
+        <span className="brand__mark"><Icon name="clipboard" size={22} /></span>
+        <span className="brand__name">Task Management</span>
       </div>
 
       <nav className="nav">
+        <p className="nav__title">Menu</p>
         {links.map((l) => (
           <NavLink
             key={l.to}
